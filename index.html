@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo Diligenciamiento Prompt Nodo Calcular Precios</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 50px;
+            color: #2c3e50;
+            letter-spacing: 0.5px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        
+        .content {
+            text-align: justify;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        
+        .instructions-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+            border-left: 4px solid #27ae60;
+            margin-bottom: 30px;
+        }
+        
+        .instructions-container p {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .instructions-container strong {
+            color: #2980b9;
+        }
+        
+        .instructions-container em {
+            color: #e74c3c;
+            font-style: italic;
+        }
+        
+        .code-section {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        
+        .code-section::before {
+            content: "JavaScript";
+            position: absolute;
+            top: 8px;
+            right: 15px;
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        li::marker {
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <h1>EJEMPLO DILIGENCIAMIENTO PROMPT NODO CALCULAR PRECIOS</h1>
+    
+    <div class="content">
+        <div class="instructions-container">
+            <p>Eres experto en automatización con n8n.</p>
+            
+            <p>Ayúdame a modificar el siguiente código JavaScript para un nodo code llamado <strong>CALCULAR VALORES</strong>, que se utiliza en un agente de cotizaciones.</p>
+            
+            <p>Este nodo solo debe aceptar dos productos permitidos (definidos abajo con sus alias) y aplicar una lógica comercial predefinida (márgenes, descuentos, impuestos, etc.).</p>
+            
+            <p><strong>Reemplaza en el código base lo siguiente:</strong></p>
+            
+            <p><strong>Productos permitidos:</strong></p>
+            <ul>
+                <li>Producto 1: Camiseta personalizada</li>
+                <li>Producto 2: Gorra algodón unisex</li>
+            </ul>
+            
+            <p><strong>Alias por producto:</strong></p>
+            <p><strong>Camiseta personalizada:</strong> camiseta, camiseta personalizada, camiseta estampada, camiseta impresa, camiseta sublimada, playera, remera, t-shirt, franela</p>
+            <p><strong>Gorra algodón unisex:</strong> gorra, gorra de algodón, gorra unisex, gorra básica, gorra clásica, cachucha, cap</p>
+            
+            <p><strong>Parámetros comerciales (NO modificar en esta versión):</strong></p>
+            <ul>
+                <li>Margen comercial: 35%</li>
+                <li>Impuesto: 19%</li>
+                <li>Descuento por cantidad:
+                    <ul>
+                        <li>100 unidades: 5%</li>
+                        <li>200 unidades: 8%</li>
+                    </ul>
+                </li>
+                <li>Moneda: USD</li>
+                <li>Validez de la oferta: 30 días (si no se especifica otro valor)</li>
+            </ul>
+            
+            <p><strong>Lógica esperada del nodo:</strong></p>
+            <ul>
+                <li>Validar que el producto esté dentro de los permitidos (si no, producto = null y lanzar error claro).</li>
+                <li>Calcular precio_unitario con margen y descuentos aplicados.</li>
+                <li>Aplicar el impuesto.</li>
+                <li>Generar campos de salida: precio_unitario, subtotal, iva, total, resumen, cliente, imagen_producto, etc.</li>
+                <li>Incluir _display con valores formateados para PDF.</li>
+                <li>Si faltan valores críticos como precio_unitario_base, cantidad o impuesto_pct, lanzar un error claro.</li>
+            </ul>
+            
+            <p><strong>Generar un id único para la cotización con:</strong></p>
+            <p><code>const id = `COT-${Date.now()}`;</code></p>
+            
+            <p><strong>Aquí está el código base a modificar (pégalo debajo de este prompt):</strong></p>
+        </div>
+
+        <div class="code-section">// ==================== Permisos de producto (SOLO 2) ====================
+const PERMITIDOS = ["Camiseta personalizada", "Gorra algodón unisex"];
+
+// Aliases aceptados -> producto del catálogo (SOLO 2)
+const ALIAS = {
+  // Camiseta personalizada
+  "camiseta": "Camiseta personalizada",
+  "camisetas": "Camiseta personalizada",
+  "camiseta personalizada": "Camiseta personalizada",
+  "camiseta estampada": "Camiseta personalizada",
+  "camiseta impresa": "Camiseta personalizada",
+  "camiseta sublimada": "Camiseta personalizada",
+  "playera": "Camiseta personalizada",
+  "remera": "Camiseta personalizada",
+  "t-shirt": "Camiseta personalizada",
+  "franela": "Camiseta personalizada",
+
+  // Gorra algodón unisex
+  "gorra": "Gorra algodón unisex",
+  "gorras": "Gorra algodón unisex",
+  "gorra de algodón": "Gorra algodón unisex",
+  "gorra unisex": "Gorra algodón unisex",
+  "gorra básica": "Gorra algodón unisex",
+  "gorra clásica": "Gorra algodón unisex",
+  "cachucha": "Gorra algodón unisex",
+  "cap": "Gorra algodón unisex"
+};
+
+function norm(s) {
+  return (s ?? '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim();
+}
+
+function normalizaProducto(p) {
+  const clave = norm(p);
+  for (const k of Object.keys(ALIAS)) {
+    if (clave.includes(norm(k))) return ALIAS[k];
+  }
+  return null;
+}
+
+// ==================== Parámetros comerciales ====================
+const MARGEN = 0.35;
+const MONEDA_FALLBACK = 'USD';
+const VALIDEZ_DIAS = 30;
+
+// ==================== Helpers ====================
+const toNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
+const round2 = (n) => Math.round(n * 100) / 100;
+const moneyFmt = (n, moneda) =>
+  `${moneda} ${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// ==================== Entradas ====================
+const productoIn = $json.producto || '';
+const productoNorm = normalizaProducto(productoIn);
+
+if (!productoNorm || !PERMITIDOS.includes(productoNorm)) {
+  throw new Error('Producto no permitido. Solo se aceptan: Camiseta personalizada, Gorra algodón unisex.');
+}
+
+const base     = toNum($json.precio_unitario_base);
+const desc100  = toNum($json.descuento_100u);
+const desc200  = toNum($json.descuento_200u);
+const cantidad = toNum($json.cantidad);
+const moneda   = String($json.moneda || MONEDA_FALLBACK);
+const cliente  = $json.cliente || 'Cliente Genérico';
+const plazoDias = toNum($json.plazo_entrega_dias);
+const validezIn = toNum($json.validez_dias);
+const descripcionCatalogo = typeof $json.descripcion === 'string' ? $json.descripcion.trim() : '';
+
+// ==================== Impuesto con compatibilidad y limpieza ====================
+const impRaw = $json.impuesto ?? $json.Impuesto ?? 0;
+const impPct = toNum(typeof impRaw === 'string'
+  ? impRaw.replace('%', '').replace(',', '.').trim()
+  : impRaw
+);
+
+// ==================== Variantes ====================
+let variantes = Array.isArray($json.variantes) ? $json.variantes.filter(Boolean) : [];
+if (!variantes.length) {
+  const keys = Object.keys($json).filter(k => /^variantes\[\d+\]$/.test(k));
+  variantes = keys
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+    .map(k => String($json[k]).trim())
+    .filter(Boolean);
+}
+
+// ==================== Acabados ====================
+const acabados = Array.isArray($json.acabados) ? $json.acabados.filter(Boolean) : [];
+
+// ==================== Imagen ====================
+let imagenSrc = '';
+if (typeof $json.imagen_producto === 'string' && $json.imagen_producto.startsWith('data:')) {
+  imagenSrc = $json.imagen_producto;
+} else if (typeof $json.imagen_data_uri === 'string' && $json.imagen_data_uri.startsWith('data:')) {
+  imagenSrc = $json.imagen_data_uri;
+} else if (typeof $json.data === 'string' && $json.data.length > 100) {
+  imagenSrc = `data:image/jpeg;base64,${$json.data}`;
+} else {
+  imagenSrc = $json.imagen_url || $json.imagen_url_original || '';
+}
+
+// ==================== Validaciones ====================
+if (!Number.isFinite(base)) {
+  throw new Error('Falta "precio_unitario_base" al llegar a CALCULAR PRECIOS.');
+}
+if (!Number.isFinite(cantidad) || cantidad <= 0) {
+  throw new Error('La "cantidad" no es válida al llegar a CALCULAR PRECIOS.');
+}
+if (!Number.isFinite(impPct)) {
+  throw new Error('Falta "impuesto" válido en Google Sheets (usa 0 si no aplica).');
+}
+
+// ==================== Cálculos ====================
+const descuento = cantidad >= 200 ? (Number.isFinite(desc200) ? desc200 : 0)
+                : cantidad >= 100 ? (Number.isFinite(desc100) ? desc100 : 0)
+                : 0;
+
+const precioUnit = round2(base * (1 - descuento) * (1 + MARGEN));
+const subtotal   = round2(precioUnit * cantidad);
+const iva        = round2(subtotal * impPct);
+const total      = round2(subtotal + iva);
+
+// ==================== Labels ====================
+const descuentoPctLabel = `${Math.round((descuento || 0) * 100)}%`;
+const impuestoPctLabel  = `${Math.round((impPct || 0) * 100)}%`;
+
+// ==================== Resumen ====================
+const vLabel = variantes.length ? variantes.join(' · ') : '';
+const aLabel = acabados.length ? acabados.join(' · ') : '';
+const variantesAcabados = [vLabel, aLabel].filter(Boolean).join(' · ');
+const resumen = `Cotización de ${cantidad} ${productoNorm}${variantesAcabados ? ' (' + variantesAcabados + ')' : ''}`;
+const descripcionFinal = descripcionCatalogo || vLabel || '';
+
+// ==================== ID único para cotización ====================
+const id = `COT-${Date.now()}`;
+
+// ==================== Salida ====================
+return [{
+  id,
+  cliente,
+  fecha: new Date().toISOString().slice(0,10),
+  producto: productoNorm,
+  cantidad,
+  variantes,
+  acabados,
+  descripcion: descripcionFinal,
+  plazo_entrega_dias: Number.isFinite(plazoDias) ? plazoDias : 0,
+  validez_dias: Number.isFinite(validezIn) ? validezIn : VALIDEZ_DIAS,
+
+  precio_unitario_base: base,
+  descuento_aplicado: descuento,
+  impuesto_pct: impPct,
+  precio_unitario: precioUnit,
+  subtotal,
+  iva,
+  total,
+  moneda,
+
+  imagen_producto: imagenSrc,
+  imagen_url_original: $json.imagen_url || '',
+
+  _display: {
+    precio_unitario: moneyFmt(precioUnit, moneda),
+    subtotal:        moneyFmt(subtotal,   moneda),
+    iva:             moneyFmt(iva,        moneda),
+    total:           moneyFmt(total,      moneda),
+    descuento:       descuentoPctLabel,
+    impuesto:        impuestoPctLabel
+  },
+
+  resumen,
+}];</div>
+    </div>
+</body>
+</html>
